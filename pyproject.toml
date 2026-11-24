@@ -20,8 +20,12 @@ dependencies = [
 faker = ["Faker>=18"]
 dev = ["pytest>=7"]
 
-[tool.setuptools]
-py-modules = ["fabricated_generator"]
+[project.scripts]
+data-fabricator = "data_fabricator.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]

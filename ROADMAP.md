@@ -1,6 +1,7 @@
 # Data Fabricator Roadmap
 
-Planned work. Changes reach CLMSynth by copying `fabricated_generator.py`.
+Planned work. Changes reach CLMSynth by copying `src/data_fabricator/fabricated_generator.py`,
+which stays byte for byte the same as CLMSynth's.
 
 ## Planned
 

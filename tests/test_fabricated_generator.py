@@ -1,6 +1,7 @@
+import numpy as np
 import pandas as pd
 
-from fabricated_generator import generate_synthetic_data
+from data_fabricator.fabricated_generator import generate_synthetic_data
 
 
 def test_default_data_is_deterministic_and_scaled() -> None:
@@ -11,6 +12,32 @@ def test_default_data_is_deterministic_and_scaled() -> None:
     assert first.shape == (32, 6)
     assert first.equals(second)
     assert ((first >= 0) & (first <= 1)).all().all()
+
+
+def test_interleaved_seeds_reproduce_exactly() -> None:
+    # A, B, A: state carried from one call to the next would change the third.
+    first = generate_synthetic_data(n_samples=200, output_file=None, seed=42)
+    generate_synthetic_data(n_samples=200, output_file=None, seed=7)
+    third = generate_synthetic_data(n_samples=200, output_file=None, seed=42)
+
+    assert first.equals(third)
+
+
+def test_different_seeds_give_different_data() -> None:
+    # A generator that ignored its seed would pass the reproducibility tests.
+    first = generate_synthetic_data(n_samples=200, output_file=None, seed=42)
+    second = generate_synthetic_data(n_samples=200, output_file=None, seed=7)
+
+    assert not first["Feature_1"].equals(second["Feature_1"])
+
+
+def test_global_numpy_rng_does_not_change_the_output() -> None:
+    before = generate_synthetic_data(n_samples=200, output_file=None, seed=42)
+    np.random.seed(999)
+    np.random.rand(10_000)
+    after = generate_synthetic_data(n_samples=200, output_file=None, seed=42)
+
+    assert before.equals(after)
 
 
 def test_labels_only_returns_the_reserved_label_column() -> None:
