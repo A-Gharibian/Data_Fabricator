@@ -80,6 +80,7 @@ def generate_synthetic_data(
             log.info("Applying perfect separation ground truth to categorical labels...")
             # Perfect separation: class is the Feature_1 percentile bin, so a
             # clustering algorithm recovers a 1:1 label/cluster match.
+            percentiles: pd.Categorical[Any] | pd.Series[Any]
             if n_samples == 1:
                 percentiles = pd.Categorical.from_codes([0], categories=labels, ordered=True)
             else:
