@@ -1,12 +1,11 @@
 # SPDX-License-Identifier: MIT
 """The CSV the command writes: a local file path, written whole and then swapped in."""
 
-import contextlib
 import os
 import re
 import sys
-import uuid
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Final
 
 import pandas as pd
@@ -40,12 +39,10 @@ def local_path(output: str) -> Path:
 def write_csv(frame: pd.DataFrame, path: Path) -> None:
     """Writes `frame` whole to a new file beside `path`, then swaps it in: a link or a
     second name at `path` is replaced, never written through."""
-    # Ends in path.name, so pandas infers the same compression. Created exclusively.
-    tmp = path.with_name(f".{uuid.uuid4().hex}.{path.name}").absolute()
-    try:
-        frame.to_csv(tmp, index=False, mode="x")
+    path = path.absolute()
+    # An exclusive staging directory allows pandas to use its default write mode,
+    # which infers compression for tar archives. The dot avoids Windows device names.
+    with TemporaryDirectory(dir=path.parent, prefix=".data-fabricator-") as directory:
+        tmp = Path(directory) / f".{path.name}"
+        frame.to_csv(tmp, index=False)
         os.replace(tmp, path)
-    except BaseException:
-        with contextlib.suppress(OSError):
-            tmp.unlink(missing_ok=True)
-        raise

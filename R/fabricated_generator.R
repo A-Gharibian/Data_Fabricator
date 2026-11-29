@@ -94,10 +94,14 @@ generate_synthetic_data <- function(n_samples = 2048L,
       message("Applying perfect separation ground truth to categorical labels...")
       # Perfect separation: class is the Feature_1 percentile bin, so a
       # clustering algorithm recovers a 1:1 label/cluster match.
-      x <- scaled_df[["Feature_1"]]
-      edges <- quantile(x, probs = seq(0, 1, length.out = length(labels) + 1L), names = FALSE)
       col_name <- clustering_config[["target_label"]] %||% "Cohort_Class"
-      values <- cut(x, breaks = edges, labels = labels, include.lowest = TRUE, right = TRUE)
+      if (n_samples == 1L) {
+        values <- factor(labels[[1L]], levels = labels)
+      } else {
+        x <- scaled_df[["Feature_1"]]
+        edges <- quantile(x, probs = seq(0, 1, length.out = length(labels) + 1L), names = FALSE)
+        values <- cut(x, breaks = edges, labels = labels, include.lowest = TRUE, right = TRUE)
+      }
     } else {
       # A stream of its own from the seed, not the features' stream.
       set.seed(seed)

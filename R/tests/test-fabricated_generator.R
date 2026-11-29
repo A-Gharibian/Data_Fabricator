@@ -79,3 +79,21 @@ test_that("labels_only returns the reserved label column", {
   expect_true(all(data[["Cohort_Class"]] %in% c("Control", "Treatment")))
   expect_s3_class(data, "data.frame")
 })
+
+
+test_that("perfect separation assigns the first label to a single row", {
+  labels <- c("Control", "Treatment")
+  config <- list(
+    feature_generators = list(
+      categorical_features = list(enable = TRUE, labels = labels)
+    ),
+    ground_truths = list(
+      class_clustering = list(enforce_perfect_separation = TRUE, target_label = "Group")
+    )
+  )
+
+  data <- gen(n_samples = 1, config_dict = config)
+
+  expect_identical(dim(data), c(1L, 7L))
+  expect_identical(data[["Group"]], factor("Control", levels = labels))
+})

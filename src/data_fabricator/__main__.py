@@ -40,6 +40,13 @@ def _read_config(parser: argparse.ArgumentParser, path: str) -> dict[str, Any]:
     if not isinstance(config, dict):
         parser.error(f"--config {path!r}: expected a JSON object, not "
                      f"{type(config).__name__}")
+    for section, subsection in (("feature_generators", "categorical_features"),
+                                ("ground_truths", "class_clustering")):
+        settings = config.get(section, {})
+        if not isinstance(settings, dict):
+            parser.error(f"--config {path!r}: {section} must be a JSON object")
+        if not isinstance(settings.get(subsection, {}), dict):
+            parser.error(f"--config {path!r}: {section}.{subsection} must be a JSON object")
     return config
 
 

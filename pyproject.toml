@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fabricated-data-generator"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline, reproducible synthetic tabular-data generator"
 readme = "README.md"
 license = "MIT"
@@ -17,7 +17,6 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-faker = ["Faker>=18"]
 dev = ["pytest>=7"]
 
 [project.scripts]

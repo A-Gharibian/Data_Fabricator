@@ -54,6 +54,44 @@ def test_reads_the_generator_configuration_from_a_json_file(tmp_path) -> None:
     assert set(written["Cohort_Class"]).issubset({"Control", "Treatment"})
 
 
+def test_perfect_separation_uses_the_first_label_for_one_row(tmp_path) -> None:
+    config = tmp_path / "config.json"
+    config.write_text(json.dumps({
+        "feature_generators": {"categorical_features": {
+            "enable": True, "labels": ["Control", "Treatment"],
+        }},
+        "ground_truths": {"class_clustering": {
+            "enforce_perfect_separation": True, "target_label": "Group",
+        }},
+    }))
+    target = tmp_path / "out.csv"
+
+    assert run(str(target), 1, 3, "--config", str(config)) == 0
+
+    written = pd.read_csv(target)
+    assert written.shape == (1, 7)
+    assert written["Group"].tolist() == ["Control"]
+
+
+@pytest.mark.parametrize(("config", "section"), [
+    ({"feature_generators": None}, "feature_generators"),
+    ({"feature_generators": {"categorical_features": []}}, "feature_generators.categorical_features"),
+    ({"ground_truths": None}, "ground_truths"),
+    ({"ground_truths": {"class_clustering": "invalid"}}, "ground_truths.class_clustering"),
+])
+def test_refuses_non_object_config_sections(config, section, tmp_path, capsys) -> None:
+    config_path = tmp_path / "config.json"
+    config_path.write_text(json.dumps(config))
+    target = tmp_path / "out.csv"
+
+    with pytest.raises(SystemExit) as stopped:
+        run(str(target), 8, 1, "--config", str(config_path))
+
+    assert stopped.value.code == 2
+    assert f"{section} must be a JSON object" in capsys.readouterr().err
+    assert not target.exists()
+
+
 @pytest.mark.parametrize("argv", [["--n-samples", "0"], ["--seed", "-1"],
                                   ["--config", "missing.json"]])
 def test_refuses_bad_arguments_before_writing(argv, tmp_path, monkeypatch) -> None:
