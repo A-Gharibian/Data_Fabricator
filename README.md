@@ -1,9 +1,9 @@
 # Fabricated Data Generator
 
-A small, offline command-line tool for creating reproducible synthetic tabular data. It writes 
+A small, offline command-line tool for creating reproducible synthetic tabular data. It writes
 scaled numeric features as a CSV and can optionally add a categorical cohort label.
 
-## Install
+## Install for Python
 
 Requires Python 3.12 or newer.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 05-12-2026
+
+### Changed
+
+- Synced with downstream projects.
+
 ## 0.2.0 29-11-2026
 
 ### Fixed

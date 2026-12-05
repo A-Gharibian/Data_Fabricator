@@ -25,7 +25,7 @@ The `data-fabricator` command works offline and writes `--output` through a temp
 ### Not covered
 
 - A Windows network path (`\\server\share\out.csv`) is written like any other path, WebDAV forms such
-  as`\\server@SSL@443\DavWWWRoot\out.csv` included. Windows may send the user's sign-in over SMB or HTTP(S).
+  as `\\server@SSL@443\DavWWWRoot\out.csv` included. Windows may send the user's sign-in over SMB or HTTP(S).
 - Links in the folders above the target are followed.
 - `fabricated_generator.generate_synthetic_data`, called from Python with an `output_file`, writes it directly through
   pandas. A spreadsheet may run a value that begins with `=`, `+`, `-` or `@` as a formula.
